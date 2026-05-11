@@ -1,0 +1,110 @@
+CREATE DATABASE IF NOT EXISTS used_car_system;
+USE used_car_system;
+
+-- USERS TABLE
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin','customer') NOT NULL
+);
+
+-- CUSTOMER TABLE
+CREATE TABLE IF NOT EXISTS Customer (
+    Customer_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) NOT NULL,
+    Phone VARCHAR(50) NOT NULL,
+    Address TEXT NOT NULL,
+    username VARCHAR(100) UNIQUE,
+    password VARCHAR(255)
+);
+
+-- DEALER TABLE
+CREATE TABLE IF NOT EXISTS Dealer (
+    Dealer_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Contact_Number VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) NOT NULL,
+    Address TEXT NOT NULL
+);
+
+-- CAR TABLE
+CREATE TABLE IF NOT EXISTS Car (
+    Car_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Make VARCHAR(100) NOT NULL,
+    Model VARCHAR(100) NOT NULL,
+    Year INT NOT NULL,
+    Price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    Status ENUM('Available','Sold') DEFAULT 'Available',
+    Image VARCHAR(255) DEFAULT NULL,
+    Mileage VARCHAR(100) DEFAULT NULL,
+    Fuel_Type VARCHAR(50) DEFAULT NULL,
+    Transmission VARCHAR(50) DEFAULT NULL,
+    Car_Condition VARCHAR(100) DEFAULT NULL,
+    Description TEXT DEFAULT NULL
+);
+
+-- PURCHASE REQUESTS TABLE
+CREATE TABLE IF NOT EXISTS purchase_requests (
+    Request_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Car_ID INT NOT NULL,
+    Customer_ID INT NOT NULL,
+    Request_Date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    Status ENUM('Pending','Approved','Rejected') DEFAULT 'Pending',
+    FOREIGN KEY (Car_ID) REFERENCES Car(Car_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID) ON DELETE CASCADE
+);
+
+-- SELL REQUESTS TABLE
+CREATE TABLE IF NOT EXISTS sell_requests (
+    Sell_Request_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Customer_ID INT NOT NULL,
+    Make VARCHAR(100) NOT NULL,
+    Model VARCHAR(100) NOT NULL,
+    Year INT NOT NULL,
+    Price DECIMAL(10,2) NOT NULL,
+    Mileage VARCHAR(100),
+    Fuel_Type VARCHAR(50),
+    Transmission VARCHAR(50),
+    Car_Condition VARCHAR(100),
+    Description TEXT,
+    Image VARCHAR(255),
+    Request_Date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    Status ENUM('Pending','Approved','Rejected') DEFAULT 'Pending',
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID) ON DELETE CASCADE
+);
+
+-- TRANSACTION TABLE
+CREATE TABLE IF NOT EXISTS Transaction (
+    Transaction_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Car_ID INT NOT NULL,
+    Customer_ID INT NOT NULL,
+    Dealer_ID INT NOT NULL,
+    Date_of_Sale DATE NOT NULL,
+    Sale_Price DECIMAL(10,2) NOT NULL,
+    Payment_Method VARCHAR(50) NOT NULL,
+    FOREIGN KEY (Car_ID) REFERENCES Car(Car_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Dealer_ID) REFERENCES Dealer(Dealer_ID) ON DELETE CASCADE
+);
+
+-- NOTIFICATIONS TABLE
+CREATE TABLE IF NOT EXISTS notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    message TEXT NOT NULL,
+    is_read TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES Customer(Customer_ID) ON DELETE CASCADE
+);
+
+-- DEFAULT ADMIN
+INSERT INTO users (username, password, role)
+VALUES ('admin', '$2y$10$8wGxTn6zYVvM3D0X4Q3b2eKDL8mG7H39mL0E8f6hlb2k2eN8gWf7K', 'admin')
+ON DUPLICATE KEY UPDATE username=username;
+
+-- SAMPLE DEALER
+INSERT INTO Dealer (Name, Contact_Number, Email, Address)
+SELECT 'Default Dealer', '01700000000', 'dealer@example.com', 'Dhaka, Bangladesh'
+WHERE NOT EXISTS (SELECT 1 FROM Dealer);
